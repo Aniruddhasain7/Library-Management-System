@@ -5,127 +5,807 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>" />
     <title>Library Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-    <h1>Library Management System</h1>
-</header>
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-<section class="auth-section">
-    <h2>Login / Signup</h2>
-    <div class="auth-container">
-        <div class="login-box">
-            <h3>Student</h3>
-            <input type="text" id="studentUsername" placeholder="Username" required>
-            <input type="password" id="studentPassword" placeholder="Password" required>
-            <button onclick="loginRole('student')">Login</button>
-            <button onclick="signupRole('student')">Signup</button>
+    <main id="authView" class="auth-view">
+        <div class="auth-shell">
+            <div class="auth-banner">
+                <div class="brand-lockup">
+                    <span class="brand-mark" aria-hidden="true">📚</span>
+                    <span class="brand-name">Library Management System</span>
+                </div>
+            </div>
+
+            <section class="auth-card">
+                <div class="auth-tabs" role="tablist">
+                    <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Sign In</button>
+                    <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Create Account</button>
+                </div>
+
+                <form id="loginForm" class="auth-form">
+                    <div class="form-intro">
+                        <h2>Welcome back</h2>
+                        <p>Sign in with your library email address and password.</p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" name="email" placeholder="name@institution.edu" autocomplete="email" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="loginRoleFilter">Portal</label>
+                        <select id="loginRoleFilter" name="expected_role" required>
+                            <option value="student">Student Member</option>
+                            <option value="admin">Librarian / Admin</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Sign In to Library</button>
+                </form>
+
+                <form id="signupForm" class="auth-form hidden">
+                    <div class="form-intro">
+                        <h2>Create a library account</h2>
+                        <p>Register with your full name and email address.</p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="signupFullName">Full Name <span class="req">*</span></label>
+                        <input type="text" id="signupFullName" name="full_name" placeholder="e.g. Aarav Sharma" autocomplete="name" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="signupEmail">Email Address <span class="req">*</span></label>
+                        <input type="email" id="signupEmail" name="email" placeholder="name@institution.edu" autocomplete="email" required>
+                    </div>
+
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label for="signupPassword">Password <span class="req">*</span></label>
+                            <input type="password" id="signupPassword" name="password" placeholder="Min. 3 characters" autocomplete="new-password" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="signupRole">Account Role</label>
+                            <select id="signupRole" name="role">
+                                <option value="student">Student Member</option>
+                                <option value="admin">Librarian / Admin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+            </section>
         </div>
-        <div class="login-box">
-            <h3>Admin</h3>
-            <input type="text" id="adminUsername" placeholder="Username" required>
-            <input type="password" id="adminPassword" placeholder="Password" required>
-            <button onclick="loginRole('admin')">Login</button>
-            <button onclick="signupRole('admin')">Signup</button>
+    </main>
+
+    <div id="appShell" class="app-shell hidden">
+        <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+        <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <div class="brand-lockup compact">
+                    <div class="brand-mark" aria-hidden="true">📚</div>
+                    <div>
+                        <span class="brand-name">Library Management System</span>
+                        <span id="sidebarRoleLabel" class="brand-sub">Library Portal</span>
+                    </div>
+                </div>
+                <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation">
+                    <span class="icon icon-lg" style="--icon: url('/icons/close.svg')" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div id="adminNavGroup" class="nav-group hidden">
+                    <span class="nav-section-label">Librarian Desk</span>
+                    <button type="button" class="nav-item active" data-view="admin-overview">
+                        <span class="icon" style="--icon: url('/icons/overview.svg')" aria-hidden="true"></span>
+                        <span>Overview</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="admin-books">
+                        <span class="icon" style="--icon: url('/icons/book.svg')" aria-hidden="true"></span>
+                        <span>Book Catalog</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="admin-categories">
+                        <span class="icon" style="--icon: url('/icons/tag.svg')" aria-hidden="true"></span>
+                        <span>Categories</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="admin-requests">
+                        <span class="icon" style="--icon: url('/icons/message.svg')" aria-hidden="true"></span>
+                        <span>Book Requests</span>
+                        <span id="navPendingBadge" class="nav-badge hidden">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="admin-loans">
+                        <span class="icon" style="--icon: url('/icons/circulation.svg')" aria-hidden="true"></span>
+                        <span>Circulation &amp; Loans</span>
+                        <span id="navOverdueBadge" class="nav-badge danger hidden">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="admin-fines">
+                        <span class="icon" style="--icon: url('/icons/dollar.svg')" aria-hidden="true"></span>
+                        <span>Fines &amp; Dues</span>
+                        <span id="navUnpaidFinesBadge" class="nav-badge danger hidden">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="admin-students">
+                        <span class="icon" style="--icon: url('/icons/users.svg')" aria-hidden="true"></span>
+                        <span>Members</span>
+                    </button>
+                </div>
+
+                <div id="studentNavGroup" class="nav-group hidden">
+                    <span class="nav-section-label">Member Space</span>
+                    <button type="button" class="nav-item active" data-view="student-overview">
+                        <span class="icon" style="--icon: url('/icons/overview.svg')" aria-hidden="true"></span>
+                        <span>My Dashboard</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="student-catalog">
+                        <span class="icon" style="--icon: url('/icons/book.svg')" aria-hidden="true"></span>
+                        <span>Browse Catalog</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="student-loans">
+                        <span class="icon" style="--icon: url('/icons/clock.svg')" aria-hidden="true"></span>
+                        <span>My Loans</span>
+                        <span id="navMyLoansBadge" class="nav-badge hidden">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="student-requests">
+                        <span class="icon" style="--icon: url('/icons/message.svg')" aria-hidden="true"></span>
+                        <span>My Requests</span>
+                        <span id="navMyReqBadge" class="nav-badge hidden">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-view="student-fines">
+                        <span class="icon" style="--icon: url('/icons/dollar.svg')" aria-hidden="true"></span>
+                        <span>My Fines</span>
+                        <span id="navMyFinesBadge" class="nav-badge danger hidden">0</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-chip">
+                    <div id="userAvatar" class="user-avatar">U</div>
+                    <div class="user-meta">
+                        <strong id="userDisplayName">User</strong>
+                        <span id="userDisplayRole">Member</span>
+                    </div>
+                </div>
+                <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm btn-logout">
+                    <span class="icon icon-sm" style="--icon: url('/icons/logout.svg')" aria-hidden="true"></span>
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Open navigation">
+                        <span class="icon icon-lg" style="--icon: url('/icons/menu.svg')" aria-hidden="true"></span>
+                    </button>
+                    <div>
+                        <h1 id="pageTitle" class="page-title">Overview</h1>
+                        <p id="pageSubtitle" class="page-subtitle">Library inventory and circulation summary</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="quick-search-wrap">
+                        <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                        <input type="search" id="globalSearchInput" placeholder="Search catalog by title, author, ISBN..." aria-label="Search catalog">
+                    </div>
+                    <button type="button" id="topbarPrimaryBtn" class="btn btn-primary hidden"></button>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <section id="view-admin-overview" class="view-panel hidden">
+                    <div id="adminKpiGrid" class="kpi-grid"></div>
+
+                    <div class="dashboard-split">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Pending Book Requests</h2>
+                                    <p>Approve or decline awaiting student requests</p>
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm" data-goto="admin-requests">View All</button>
+                            </div>
+                            <div id="overviewPendingList" class="stack-list"></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Collection Breakdown</h2>
+                                    <p>Inventory distribution across categories</p>
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm" data-goto="admin-books">Catalog</button>
+                            </div>
+                            <div id="overviewCategories" class="category-bars"></div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Active &amp; Overdue Loans</h2>
+                                <p>Currently checked-out books requiring return tracking</p>
+                            </div>
+                            <button type="button" class="btn btn-ghost btn-sm" data-goto="admin-loans">Full Circulation</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Book</th>
+                                        <th>Issued</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overviewLoansTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-admin-books" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="toolbar-filters">
+                                <div class="input-icon">
+                                    <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                                    <input type="search" id="adminBookSearch" placeholder="Filter by title, author, ISBN...">
+                                </div>
+                                <select id="adminBookCategory">
+                                    <option value="all">All Categories</option>
+                                </select>
+                                <select id="adminBookAvail">
+                                    <option value="all">All Availability</option>
+                                    <option value="available">Available Only</option>
+                                    <option value="unavailable">Checked Out (0 avail)</option>
+                                </select>
+                            </div>
+                            <button type="button" id="openAddBookBtn" class="btn btn-primary">+ Add Book</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Book Title &amp; Author</th>
+                                        <th>Category</th>
+                                        <th>Shelf</th>
+                                        <th>Availability</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminBooksTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-admin-requests" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="pill-group" id="adminRequestFilterPills">
+                                <button type="button" class="pill active" data-req-filter="all">All</button>
+                                <button type="button" class="pill" data-req-filter="pending">Pending</button>
+                                <button type="button" class="pill" data-req-filter="approved">Approved</button>
+                                <button type="button" class="pill" data-req-filter="rejected">Rejected</button>
+                            </div>
+                            <div class="input-icon">
+                                <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                                <input type="search" id="adminReqSearch" placeholder="Search student or book...">
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Req #</th>
+                                        <th>Student</th>
+                                        <th>Book</th>
+                                        <th>Stock</th>
+                                        <th>Requested</th>
+                                        <th>Note</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminRequestsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-admin-loans" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="pill-group" id="adminLoanFilterPills">
+                                <button type="button" class="pill active" data-loan-filter="all">All Records</button>
+                                <button type="button" class="pill" data-loan-filter="issued">Active Loans</button>
+                                <button type="button" class="pill" data-loan-filter="overdue">Overdue</button>
+                                <button type="button" class="pill" data-loan-filter="returned">Returned</button>
+                            </div>
+                            <div class="toolbar-right">
+                                <div class="input-icon">
+                                    <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                                    <input type="search" id="adminLoanSearch" placeholder="Search student or book...">
+                                </div>
+                                <button type="button" id="openIssueModalBtn" class="btn btn-primary">+ Issue Book</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Loan #</th>
+                                        <th>Student</th>
+                                        <th>Book</th>
+                                        <th>Issued</th>
+                                        <th>Due Date</th>
+                                        <th>Returned</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminLoansTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-admin-students" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="input-icon">
+                                <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                                <input type="search" id="adminStudentSearch" placeholder="Search by name or email...">
+                            </div>
+                            <button type="button" id="openAddStudentBtn" class="btn btn-primary">+ Register Student</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Member</th>
+                                        <th>Email</th>
+                                        <th>Active Loans</th>
+                                        <th>Total Borrowed</th>
+                                        <th>Pending Req.</th>
+                                        <th>Unpaid Fines</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminStudentsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-admin-categories" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="input-icon">
+                                <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                                <input type="search" id="adminCategorySearch" placeholder="Search categories...">
+                            </div>
+                            <button type="button" id="openAddCategoryBtn" class="btn btn-primary">+ Add Category</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Category</th>
+                                        <th>Description</th>
+                                        <th>Titles</th>
+                                        <th>Stock</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminCategoriesTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-admin-fines" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="pill-group" id="adminFineFilterPills">
+                                <button type="button" class="pill active" data-fine-filter="all">All Fines</button>
+                                <button type="button" class="pill" data-fine-filter="unpaid">Unpaid</button>
+                                <button type="button" class="pill" data-fine-filter="paid">Paid</button>
+                                <button type="button" class="pill" data-fine-filter="waived">Waived</button>
+                            </div>
+                            <div class="input-icon">
+                                <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                                <input type="search" id="adminFineSearch" placeholder="Search student or book...">
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fine #</th>
+                                        <th>Student</th>
+                                        <th>Book</th>
+                                        <th>Days Overdue</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Settled On</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminFinesTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-student-overview" class="view-panel hidden">
+                    <div id="studentKpiGrid" class="kpi-grid"></div>
+
+                    <div class="dashboard-split">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Currently Borrowed</h2>
+                                    <p>Active loans and upcoming due dates</p>
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm" data-goto="student-loans">All Loans</button>
+                            </div>
+                            <div id="studentOverviewLoans" class="stack-list"></div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Available in Catalog</h2>
+                                    <p>Ready to request from the library collection</p>
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm" data-goto="student-catalog">Browse All</button>
+                            </div>
+                            <div id="studentOverviewCatalog" class="stack-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-student-catalog" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="toolbar-filters">
+                                <div class="input-icon">
+                                    <span class="icon icon-sm" style="--icon: url('/icons/search.svg')" aria-hidden="true"></span>
+                                    <input type="search" id="studentBookSearch" placeholder="Search title, author, ISBN...">
+                                </div>
+                                <select id="studentBookCategory">
+                                    <option value="all">All Categories</option>
+                                </select>
+                                <select id="studentBookAvail">
+                                    <option value="all">All Books</option>
+                                    <option value="available">Available Now</option>
+                                </select>
+                            </div>
+                            <div class="view-toggle" role="group" aria-label="Catalog layout">
+                                <button type="button" class="icon-btn active" data-catalog-layout="grid" title="Grid View">
+                                    <span class="icon icon-md" style="--icon: url('/icons/grid.svg')" aria-hidden="true"></span>
+                                </button>
+                                <button type="button" class="icon-btn" data-catalog-layout="table" title="Table View">
+                                    <span class="icon icon-md" style="--icon: url('/icons/list.svg')" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="studentCatalogGrid" class="book-grid"></div>
+
+                        <div id="studentCatalogTableWrap" class="table-wrap hidden">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Category</th>
+                                        <th>Shelf</th>
+                                        <th>Availability</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentCatalogTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-student-loans" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="pill-group" id="studentLoanFilterPills">
+                                <button type="button" class="pill active" data-sloan-filter="all">All History</button>
+                                <button type="button" class="pill" data-sloan-filter="issued">Active</button>
+                                <button type="button" class="pill" data-sloan-filter="returned">Returned</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Loan #</th>
+                                        <th>Book</th>
+                                        <th>Category</th>
+                                        <th>Issued On</th>
+                                        <th>Due Date</th>
+                                        <th>Returned On</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentLoansTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-student-requests" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>My Book Requests</h2>
+                                <p>Track approval status or cancel pending requests</p>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" data-goto="student-catalog">Request Another Book</button>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Req #</th>
+                                        <th>Book</th>
+                                        <th>Category</th>
+                                        <th>Requested On</th>
+                                        <th>Note</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentRequestsTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-student-fines" class="view-panel hidden">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>My Overdue Fines</h2>
+                                <p>Calculated automatically at $2.00 per overdue day</p>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fine #</th>
+                                        <th>Book</th>
+                                        <th>Due Date</th>
+                                        <th>Days Overdue</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Settled On</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentFinesTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
         </div>
     </div>
-</section>
 
-<section class="admin-section" style="display:none;">
-    <h2>Admin Dashboard</h2>
-    <div class="tabs">
-        <button onclick="showTab('bookManagement')">Book Management</button>
-        <button onclick="showTab('bookReport')">Book Report</button>
-        <button onclick="showTab('bookRequests')">Book Requests</button>
-        <button onclick="showTab('studentManagement')">Add Student</button>
-        <button onclick="showTab('studentReport')">Student Report</button>
-        <button onclick="showTab('issueReport')">Issue Report</button>
-        <button id="logoutBtn">Logout</button>
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+        <div id="bookModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+            <div class="modal-header">
+                <h2 id="bookModalTitle">Add Book</h2>
+                <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+                    <span class="icon" style="--icon: url('/icons/close.svg')" aria-hidden="true"></span>
+                </button>
+            </div>
+            <form id="bookForm" class="modal-body">
+                <input type="hidden" id="bookIdInput">
+                <div class="field-group">
+                    <label for="bookTitleInput">Book Title <span class="req">*</span></label>
+                    <input type="text" id="bookTitleInput" placeholder="e.g. Introduction to Algorithms" required>
+                </div>
+                <div class="field-row">
+                    <div class="field-group">
+                        <label for="bookAuthorInput">Author <span class="req">*</span></label>
+                        <input type="text" id="bookAuthorInput" placeholder="e.g. Thomas H. Cormen" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="bookCategorySelect">Category</label>
+                        <select id="bookCategorySelect"></select>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field-group">
+                        <label for="bookIsbnInput">ISBN</label>
+                        <input type="text" id="bookIsbnInput" placeholder="e.g. 978-0262046305">
+                    </div>
+                    <div class="field-group">
+                        <label for="bookShelfInput">Shelf Location</label>
+                        <input type="text" id="bookShelfInput" placeholder="e.g. A-14">
+                    </div>
+                    <div class="field-group">
+                        <label for="bookCopiesInput">Total Copies <span class="req">*</span></label>
+                        <input type="number" id="bookCopiesInput" min="1" value="1" required>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label for="bookDescInput">Description / Synopsis</label>
+                    <textarea id="bookDescInput" rows="3" placeholder="Brief summary or edition notes..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost modal-close">Cancel</button>
+                    <button type="submit" id="bookSubmitBtn" class="btn btn-primary">Save Book</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="categoryModal" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">Add Category</h2>
+                <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+                    <span class="icon" style="--icon: url('/icons/close.svg')" aria-hidden="true"></span>
+                </button>
+            </div>
+            <form id="categoryForm" class="modal-body">
+                <input type="hidden" id="categoryIdInput">
+                <div class="field-group">
+                    <label for="categoryNameInput">Category Name <span class="req">*</span></label>
+                    <input type="text" id="categoryNameInput" placeholder="e.g. Computer Science" required>
+                </div>
+                <div class="field-group">
+                    <label for="categoryDescInput">Description</label>
+                    <textarea id="categoryDescInput" rows="3" placeholder="Brief description of books in this category..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost modal-close">Cancel</button>
+                    <button type="submit" id="categorySubmitBtn" class="btn btn-primary">Save Category</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="studentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+            <div class="modal-header">
+                <h2 id="studentModalTitle">Register Student Member</h2>
+                <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+                    <span class="icon" style="--icon: url('/icons/close.svg')" aria-hidden="true"></span>
+                </button>
+            </div>
+            <form id="studentForm" class="modal-body">
+                <div class="field-group">
+                    <label for="studentFullNameInput">Full Name <span class="req">*</span></label>
+                    <input type="text" id="studentFullNameInput" placeholder="e.g. Aarav Sharma" required>
+                </div>
+                <div class="field-group">
+                    <label for="studentEmailInput">Email Address <span class="req">*</span></label>
+                    <input type="email" id="studentEmailInput" placeholder="student@institution.edu" required>
+                </div>
+                <div class="field-group">
+                    <label for="studentPasswordInput">Password <span class="req">*</span></label>
+                    <input type="password" id="studentPasswordInput" placeholder="Min. 3 chars" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Register Student</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="issueModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="issueModalTitle">
+            <div class="modal-header">
+                <h2 id="issueModalTitle">Issue Book to Student</h2>
+                <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+                    <span class="icon" style="--icon: url('/icons/close.svg')" aria-hidden="true"></span>
+                </button>
+            </div>
+            <form id="issueForm" class="modal-body">
+                <div class="field-group">
+                    <label for="issueStudentSelect">Select Student <span class="req">*</span></label>
+                    <select id="issueStudentSelect" required></select>
+                </div>
+                <div class="field-group">
+                    <label for="issueBookSelect">Select Available Book <span class="req">*</span></label>
+                    <select id="issueBookSelect" required></select>
+                </div>
+                <div class="field-group">
+                    <label for="issueDueDaysInput">Loan Period (Days)</label>
+                    <input type="number" id="issueDueDaysInput" min="1" max="90" value="14">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm Issue</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="bookDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+            <div class="modal-header">
+                <div>
+                    <span id="detailCategory" class="badge badge-neutral">General</span>
+                    <h2 id="detailTitle">Book Title</h2>
+                </div>
+                <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+                    <span class="icon" style="--icon: url('/icons/close.svg')" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="detailAuthor" class="detail-author"></p>
+                <div class="detail-meta-grid">
+                    <div><span>ISBN</span><strong id="detailIsbn">—</strong></div>
+                    <div><span>Shelf</span><strong id="detailShelf">—</strong></div>
+                    <div><span>Availability</span><strong id="detailAvailability">—</strong></div>
+                </div>
+                <p id="detailDescription" class="detail-desc"></p>
+                <form id="requestBookForm">
+                    <input type="hidden" id="detailBookId">
+                    <div class="field-group">
+                        <label for="requestNoteInput">Optional Note to Librarian</label>
+                        <input type="text" id="requestNoteInput" placeholder="e.g. Needed for semester exam prep">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-ghost modal-close">Close</button>
+                        <button type="submit" id="detailRequestBtn" class="btn btn-primary">Request Borrow</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="confirmModal" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="modal-header">
+                <h2 id="confirmTitle">Confirm Action</h2>
+                <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+                    <span class="icon" style="--icon: url('/icons/close.svg')" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage" class="confirm-message"></p>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost modal-close">Cancel</button>
+                    <button type="button" id="confirmProceedBtn" class="btn btn-danger">Confirm</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div id="bookManagement" class="tab-content" style="display:none;">
-        <h3>Add / Edit Book</h3>
-        <form id="addBookForm">
-            <input type="hidden" id="bookId">
-            <input type="text" id="title" placeholder="Book Title" required>
-            <input type="text" id="author" placeholder="Author" required>
-            <input type="number" id="copies" placeholder="Copies" required>
-            <button type="submit" id="saveBtn">Add Book</button>
-        </form>
-    </div>
-
-    <div id="bookReport" class="tab-content" style="display:none;">
-        <h3>Book Report</h3>
-        <table id="bookReportTable">
-            <thead>
-                <tr><th>ID</th><th>Title</th><th>Author</th><th>Copies</th><th>Actions</th></tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-    </div>
-
-    <div id="bookRequests" class="tab-content" style="display:none;">
-        <h3>Book Requests</h3>
-        <table id="bookRequestsTable">
-            <thead>
-                <tr><th>Request ID</th><th>Student</th><th>Book</th><th>Status</th><th>Actions</th></tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-    </div>
-
-    <div id="studentManagement" class="tab-content" style="display:none;">
-        <h3>Add Student</h3>
-        <input type="text" id="newStudentUsername" placeholder="Username" required>
-        <input type="password" id="newStudentPassword" placeholder="Password" required>
-        <button onclick="addStudent()">Add Student</button>
-    </div>
-
-    <div id="studentReport" class="tab-content" style="display:none;">
-        <h3>Student Report</h3>
-        <table id="studentReportTable">
-            <thead>
-                <tr><th>ID</th><th>Username</th><th>Role</th></tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-    </div>
-
-    <div id="issueReport" class="tab-content" style="display:none;">
-        <h3>Issue Report</h3>
-        <table id="issueReportTable">
-            <thead>
-                <tr><th>ID</th><th>Student</th><th>Book</th><th>Issue Date</th><th>Status</th></tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-    </div>
-</section>
-
-<section class="student-section" style="display:none;">
-    <h2>Student Dashboard</h2>
-
-    <h3>Available Books</h3>
-    <table id="studentBookTable">
-        <thead>
-            <tr><th>ID</th><th>Title</th><th>Author</th><th>Copies</th><th>Actions</th></tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-
-    <h3>My Issued Books</h3>
-    <table id="myIssuedTable">
-        <thead>
-            <tr><th>ID</th><th>Title</th><th>Issue Date</th><th>Status</th><th>Actions</th></tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-
-    <button id="logoutBtnStudent" class="logout-bottom">Logout</button>
-</section>
-
-
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
