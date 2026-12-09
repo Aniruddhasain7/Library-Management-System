@@ -43,16 +43,16 @@ A web-based Library Management System built with **Python, Flask, MySQL (PyMySQL
 ## 📸 Screenshots
 
 ### Sign In
-![Sign In](Screenshot/Screenshot%202026-12-09%20144433.png)
+![Sign In](Screenshot/ss1.png)
 
 ### Student Portal — My Dashboard
-![Student Dashboard](Screenshot/Screenshot%202026-12-09%20144450.png)
+![Student Dashboard](Screenshot/ss2.png)
 
 ### Librarian Portal — Book Catalog
-![Librarian Book Catalog](Screenshot/Screenshot%202026-12-09%20144522.png)
+![Librarian Book Catalog](Screenshot/ss3.png)
 
-### Librarian Portal — Library Members
-![Librarian Library Members](Screenshot/Screenshot%202026-12-09%20144528.png)
+### Members Portal — Library Members
+![Library Members](Screenshot/ss4.png)
 
 ## 📁 Project Structure
 
